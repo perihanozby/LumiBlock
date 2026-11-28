@@ -4,7 +4,7 @@ extends RefCounted
 const LANGUAGES := ["system","en","tr","es","pt-BR","fr","de","it","ja","ko","zh-CN","ar","hi","id","vi","ru","th"]
 
 static func defaults() -> Dictionary:
-	return {"settings":{"language":"system","sfx":true,"music":true,"sfx_volume":0.8,"music_volume":0.6,"haptics":true,"effects":"balanced","reduce_motion":false,"placement_assist":true,"colorblind_marks":false,"text_scale":1.0},"records":{"best_classic":0,"best_daily":0,"best_combo":0},"stats":{"games_started":0,"games_finished":0,"games_abandoned":0,"lines_cleared":0,"pieces_placed":0,"perfect_clears":0,"play_seconds":0,"daily_completed":0,"daily_streak":0,"daily_best_streak":0},"history":[],"daily":{"completed":{},"last_streak_date":""},"sessions":{"classic":null,"daily":null},"flags":{"tutorial_done":false}}
+	return {"settings":{"language":"system","sfx":true,"music":true,"sfx_volume":0.8,"music_volume":0.6,"haptics":true,"effects":"balanced","reduce_motion":false,"placement_assist":true,"colorblind_marks":false,"text_scale":1.0},"records":{"best_classic":0,"best_daily":0,"best_combo":0},"stats":{"games_started":0,"games_finished":0,"games_abandoned":0,"lines_cleared":0,"pieces_placed":0,"perfect_clears":0,"play_seconds":0,"daily_completed":0,"daily_streak":0,"daily_best_streak":0},"history":[],"daily":{"completed":{},"last_streak_date":""},"sessions":{"classic":null,"daily":null},"flags":{"tutorial_done":false,"finished_since_ad":0}}
 
 static func numeric(value: Variant, fallback: float = 0.0) -> float:
 	if value is int or value is float:
@@ -39,6 +39,7 @@ static func validate(raw: Dictionary) -> Dictionary:
 	for section in ["records","stats"]:
 		for key in defaults_data[section]: result[section][key]=nonnegative(result[section][key])
 	result.flags.tutorial_done=boolean(result.flags.tutorial_done,false)
+	result.flags.finished_since_ad=mini(3,nonnegative(result.flags.finished_since_ad))
 	if not result.history is Array: result.history=[]
 	var history: Array = []
 	for entry in result.history:

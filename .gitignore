@@ -13,3 +13,7 @@ secrets/
 .runtime/
 tests/last_run.txt
 android/build/
+
+*.p12
+*.pfx
+*.apks

@@ -10,6 +10,7 @@ var elapsed_since_save:=0.0
 var date_provider: Callable
 var seed_provider: Callable
 var quit_hook: Callable
+var reward_session: GameSession
 
 func _ready() -> void:
 	get_tree().auto_accept_quit=false
@@ -20,6 +21,8 @@ func _ready() -> void:
 	router.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	router.register("game",load("res://ui/screens/game/game_screen.tscn"))
 	for id in ["home","daily","stats","settings","about","privacy","tutorial"]: router.register(id,scene(id))
+	router.screen_changed.connect(func(id): AdsService.set_safe_menu(id == "home" or id == "settings" or id == "privacy"))
+	AdsService.reward_finished.connect(_reward_finished)
 	router.modal_changed.connect(func():
 		if router.current is GameScreen:
 			router.current.drag.modal_open=not router.modals.is_empty()
@@ -73,15 +76,45 @@ func pause_game() -> void:
 func session_changed() -> void:
 	if session==null: return
 	var record_key: String="best_daily" if session.mode=="daily" else "best_classic"
-	SaveService.profile.records[record_key]=maxi(SaveService.profile.records[record_key],session.score)
-	if session.state=="finished":
+	var assisted := bool(session.extra_fields.get("assisted", false))
+	if not assisted: SaveService.profile.records[record_key]=maxi(SaveService.profile.records[record_key],session.score)
+	if session.state=="finished" and not assisted:
 		var newly_finished:=tracker.finish(session,SaveService.profile)
 		if newly_finished:
+			if session.result in ["over","failed","completed"]:
+				SaveService.profile.flags.finished_since_ad = mini(3, int(SaveService.profile.flags.get("finished_since_ad", 0)) + 1)
 			AudioService.play("daily_done" if session.result=="completed" else "over")
 			HapticsService.pulse("daily_done" if session.result=="completed" else "over")
 	SaveService.profile.sessions[session.mode]=session.to_dict()
 	SaveService.save_game(SaveService.profile)
 	if session.state=="finished" and router.current_id=="game" and router.modals.is_empty(): router.push_modal(scene("game_over"))
+
+func leave_game_over() -> void:
+	if AdsService.locked() or router.transitioning: return
+	var eligible: bool = (
+		session != null and session.result in ["over","failed","completed"]
+		and not session.extra_fields.get("assisted", false)
+	)
+	show_screen("home")
+	if eligible and SaveService.profile.flags.finished_since_ad >= 3 and AdsService.interstitial_ready():
+		SaveService.profile.flags.finished_since_ad = 0
+		if SaveService.save_game(SaveService.profile,true):
+			AdsService.show_interstitial()
+		else:
+			SaveService.profile.flags.finished_since_ad = 3
+
+func request_second_chance() -> void:
+	if session == null or not session.can_take_second_chance(): return
+	if router.current_id != "game" or router.modals.is_empty() or router.modals[-1].screen_id != "game_over": return
+	if AdsService.show_reward(): reward_session = session
+
+func _reward_finished(earned: bool) -> void:
+	var target := reward_session
+	reward_session = null
+	if not earned or target == null or target != session or router.current_id != "game": return
+	if not target.take_second_chance(): return
+	persist(true)
+	router.go("game", {"session": target}, false)
 
 func _process(delta: float) -> void:
 	if session!=null and router!=null and router.current_id=="game" and router.modals.is_empty():
@@ -109,19 +142,21 @@ func resumable(mode: String) -> bool:
 	return data is Dictionary and data.state=="active" and (mode!="daily" or data.date==today())
 
 func show_screen(id: String) -> void:
+	if AdsService.locked(): return
 	persist(true)
 	router.go(id)
 
 func play_classic() -> void:
+	if AdsService.locked(): return
 	if not SaveService.profile.flags.tutorial_done: show_tutorial(false)
 	else: start_game("classic",true)
 
 func start_game(mode: String,new_game: bool = false) -> void:
-	if router.transitioning: return
+	if router.transitioning or AdsService.locked(): return
 	if new_game and resumable(mode):
 		var abandoned:=GameSession.from_dict(SaveService.profile.sessions[mode])
 		abandoned.finish("abandoned")
-		tracker.finish(abandoned,SaveService.profile)
+		if not abandoned.extra_fields.get("assisted", false): tracker.finish(abandoned,SaveService.profile)
 	if not new_game and resumable(mode): session=GameSession.from_dict(SaveService.profile.sessions[mode])
 	else:
 		var seed_value: int=seed_provider.call() if seed_provider.is_valid() else int(Time.get_unix_time_from_system())+Time.get_ticks_usec()
@@ -143,6 +178,7 @@ func language_picker() -> void:
 	router.push_modal(scene("language_picker"))
 
 func show_tutorial(return_to_settings: bool) -> void:
+	if AdsService.locked(): return
 	persist(true)
 	router.go("tutorial",{"return_to_settings":return_to_settings})
 

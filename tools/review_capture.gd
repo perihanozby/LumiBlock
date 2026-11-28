@@ -39,6 +39,9 @@ func capture_all() -> void:
 	app.date_provider=func(): return "2026-11-15"
 	add_child(app)
 	var files: Array[String]=[]
+	if "--store" in OS.get_cmdline_user_args():
+		await capture_store(files)
+		return
 	for resolution in [Vector2i(390,844),Vector2i(360,640),Vector2i(360,780),Vector2i(412,915),Vector2i(430,932),Vector2i(480,1000),Vector2i(600,1024)]:
 		app.session=null
 		SaveService.profile=SaveSchema.defaults()
@@ -224,6 +227,52 @@ func capture_all() -> void:
 	await get_tree().create_timer(0.12).timeout
 	get_tree().quit(1 if failed else 0)
 
+func capture_store(files: Array[String]) -> void:
+	output = "res://release/google-play/screenshots"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output))
+	var resolution := Vector2i(1080,1920)
+	get_window().size = resolution
+	if get_window().size != resolution:
+		get_tree().quit(1)
+		return
+	app.date_provider = func(): return Time.get_date_string_from_system()
+	for id in ["home","daily","settings"]:
+		app.show_screen(id)
+		app.router.settle_transition()
+		await shot(id,resolution,files)
+	app.start_game("classic",true)
+	app.router.settle_transition()
+	await get_tree().process_frame
+	var game: GameScreen = app.router.current
+	for turn in 7:
+		var move := Bot.move(app.session)
+		if move.is_empty():
+			break
+		var target := DragTools.target(game,move.slot,move.origin)
+		DragTools.touch(game.drag,game.metrics.slots[move.slot].get_center(),true)
+		DragTools.motion(game.drag,target)
+		DragTools.touch(game.drag,target,false)
+		await get_tree().process_frame
+	if app.session.score == 0:
+		get_tree().quit(1)
+		return
+	await shot("classic",resolution,files)
+	var next_move := Bot.move(app.session)
+	if next_move.is_empty():
+		get_tree().quit(1)
+		return
+	var preview := DragTools.target(game,next_move.slot,next_move.origin)
+	DragTools.touch(game.drag,game.metrics.slots[next_move.slot].get_center(),true)
+	DragTools.motion(game.drag,preview)
+	await shot("placement",resolution,files)
+	DragTools.touch(game.drag,preview,false)
+	app.start_game("daily",true)
+	app.router.settle_transition()
+	await shot("daily_game",resolution,files)
+	print("Store captures: ",files.size())
+	AudioService.stop_all()
+	get_tree().quit(1 if failed else 0)
+
 func shot(id: String,resolution: Vector2i,files: Array[String]) -> void:
 	if id.begins_with("settings_bottom"):
 		for attempt in 4:
@@ -242,6 +291,8 @@ func shot(id: String,resolution: Vector2i,files: Array[String]) -> void:
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var image:=get_viewport().get_texture().get_image()
+	if "--store" in OS.get_cmdline_user_args():
+		image.convert(Image.FORMAT_RGB8)
 	var filename:="%s_%dx%d.png" % [id,resolution.x,resolution.y]
 	var error:=image.save_png(output+"/"+filename)
 	if error!=OK:

@@ -15,9 +15,10 @@ func run(t) -> void:
 	var window: Window=t.get_window()
 	var original: Vector2i=window.size
 	var root=MenuTools.fixture(t)
-	for size in [Vector2i(360,640),Vector2i(360,780),Vector2i(390,844),Vector2i(412,915),Vector2i(430,932),Vector2i(480,1000),Vector2i(600,1024)]:
+	for size in [Vector2i(360,640),Vector2i(360,780),Vector2i(390,844),Vector2i(412,915),Vector2i(430,932),Vector2i(480,1000),Vector2i(600,1024),Vector2i(720,1600),Vector2i(1080,1920),Vector2i(1080,2400),Vector2i(1440,3200)]:
 		window.size=size
 		await t.get_tree().process_frame
+		t.check_eq(window.size,size,"requested desktop viewport size")
 		for id in ["home","settings","stats"]:
 			root.show_screen(id)
 			root.router.settle_transition()

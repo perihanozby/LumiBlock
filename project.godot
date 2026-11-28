@@ -16,6 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="LumiBlock"
 config/version="0.2.1"
+config/privacy_policy_url="https://perihanozby.github.io/lumiblock-privacy/"
 run/main_scene="res://app/app_root.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
@@ -34,6 +35,7 @@ SettingsService="*res://services/settings_service.gd"
 LocalizationService="*res://services/localization_service.gd"
 AudioService="*res://services/audio_service.gd"
 HapticsService="*res://services/haptics_service.gd"
+AdsService="*res://services/ads_service.gd"
 
 [display]
 

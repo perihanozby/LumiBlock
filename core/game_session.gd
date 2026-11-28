@@ -93,6 +93,23 @@ func evaluate() -> void:
 		if piece != null: shapes.append(piece.shape)
 	if not board.has_any_move(shapes): finish("failed" if mode == "daily" else "over")
 
+func can_take_second_chance() -> bool:
+	return (
+		mode == "classic" and state == "finished" and result == "over"
+		and not extra_fields.get("assisted", false) and board.occupancy() < 1.0
+	)
+
+func take_second_chance() -> bool:
+	if not can_take_second_chance(): return false
+	extra_fields["assisted"] = true
+	tray[0] = PieceGenerator.make_piece("mono", 0)
+	tray_extensions[0] = {}
+	streak = 0
+	grace = 0
+	state = "active"
+	result = ""
+	return true
+
 func to_dict() -> Dictionary:
 	var saved_tray: Array = []
 	for slot in tray.size():

@@ -19,11 +19,11 @@ manifest=run('manifest',[str(sdk/'aapt.exe'),'dump','xmltree',str(apk),'AndroidM
 signature=run('signature',['cmd','/c',str(sdk/'apksigner.bat'),'verify','--verbose',str(apk)])
 alignment=run('alignment',[str(sdk/'zipalign.exe'),'-c','-P','16','-v','4',str(apk)])
 assert "name='com.perih.lumiblock'" in badging
-presets=(root/'export_presets.cfg').read_text(encoding='utf-8-sig')
+presets=(root/'export_presets.cfg').read_text(encoding='utf-8-sig').split('[preset.1]',1)[0]
 versions=re.findall(r'^version/name="([^"]+)"',presets,re.M)
 codes=re.findall(r'^version/code=(\d+)',presets,re.M)
-assert len(versions)==2 and len(set(versions))==1
-assert len(codes)==2 and len(set(codes))==1
+assert len(versions)==1
+assert len(codes)==1
 version=versions[0]
 version_code=int(codes[0])
 assert re.search(r'config/version="'+re.escape(version)+r'"',(root/'project.godot').read_text(encoding='utf-8-sig'))

@@ -28,6 +28,7 @@ class CompletionRing extends Control:
 
 func enter(params: Dictionary) -> void:
 	super.enter(params)
+	if screen_id in ["privacy","game_over"]: AdsService.availability_changed.connect(_refresh_ads_controls)
 	rebuild()
 
 func _on_locale_changed() -> void:
@@ -75,7 +76,9 @@ func rebuild() -> void:
 		bar.configure(screen_id+".title" if screen_id!="about" else "about.title")
 		bar.back_pressed.connect(func(): app.router.back())
 	match screen_id:
-		"home": _home()
+		"home":
+			_home()
+			if AdsService.bridge != null and not AdsService.age_decided: _age_screen()
 		"daily": _daily()
 		"stats": _stats()
 		"settings": _settings()
@@ -295,7 +298,7 @@ func _game_over() -> void:
 		score_tween.tween_interval(0.6)
 		score_tween.tween_method(func(number: int):
 			if labels.has("over.score"): labels["over.score"].text=LocaleFormat.number(number,LocalizationService.locale),0,current.score,0.7)
-	if app.best_before>0 and current.score>app.best_before: label("over.new_best","body")
+	if not current.extra_fields.get("assisted", false) and app.best_before>0 and current.score>app.best_before: label("over.new_best","body")
 	label("over.best","body",tr("over.best").format({"n":SaveService.profile.records.best_daily if current.mode=="daily" else SaveService.profile.records.best_classic}))
 	var grid:=GridContainer.new()
 	grid.columns=2
@@ -307,7 +310,39 @@ func _game_over() -> void:
 		statistic.configure(pair[0],pair[1])
 		labels[pair[0]+".value"]=statistic.value_label
 	button("over.again" if current.mode=="classic" else ("daily.replay" if current.result=="completed" else "over.retry"),func(): app.start_game(current.mode,true),true)
-	button("over.menu",func(): app.show_screen("home"))
+	button("over.menu",func(): app.leave_game_over())
+	if current.can_take_second_chance() and AdsService.bridge != null:
+		label("ads.chance_detail","body_s")
+		button("ads.watch", app.request_second_chance)
+		_refresh_ads_controls()
+
+func _age_screen() -> void:
+	var content := card()
+	label("ads.age_title","body",null,content)
+	var age := LineEdit.new()
+	age.placeholder_text = tr("ads.age_title")
+	age.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	age.max_length = 3
+	age.custom_minimum_size.y = Tokens.TOUCH
+	content.add_child(age)
+	var warning := label("ads.age_invalid","body_s",null,content)
+	warning.hide()
+	var submit := func():
+		if age.text.is_empty() or not AdsService.confirm_age(age.text):
+			warning.show()
+		else:
+			rebuild()
+	age.text_submitted.connect(func(_text): submit.call())
+	button("common.confirm", submit, false, content)
+	button("ads.age_skip", func(): AdsService.confirm_age(""); rebuild(), false, content)
+
+func _refresh_ads_controls() -> void:
+	if controls.has("ads.watch"):
+		var available: bool = AdsService.reward_ready() and app.session != null and app.session.can_take_second_chance()
+		controls["ads.watch"].visible = available
+		labels["ads.chance_detail"].visible = available
+	if controls.has("ads.privacy_choices"):
+		controls["ads.privacy_choices"].visible = AdsService.privacy_required()
 
 func _language_picker() -> void:
 	label("settings.language","headline")
@@ -321,7 +356,7 @@ func _language_picker() -> void:
 		node.add_theme_font_override("font",LocalizationService.font_chain(code))
 
 func _about() -> void:
-	label("about.version","body",tr("about.version").format({"v":ProjectSettings.get_setting("application/config/version"),"c":BuildInfo.VERSION_CODE}))
+	label("about.version","body",tr("about.version").format(BuildInfo.display_version()))
 	button("about.licenses",func():
 		if labels.has("license.text"): labels["license.text"].visible=not labels["license.text"].visible
 		else:
@@ -333,7 +368,12 @@ func _about() -> void:
 	label("license.summary","body_s",tr("about.licenses"))
 
 func _privacy() -> void:
-	label("privacy.body","body")
+	label("privacy.body" if AdsService.bridge == null else "ads.privacy_body","body")
+	button("ads.privacy_choices", AdsService.open_privacy)
+	_refresh_ads_controls()
+	var url := str(ProjectSettings.get_setting("application/config/privacy_policy_url", "")).strip_edges()
+	if url.begins_with("https://"):
+		button("settings.privacy", func(): OS.shell_open(url))
 
 func _input(event: InputEvent) -> void:
 	if screen_id!="game_over": return

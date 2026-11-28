@@ -1,0 +1,23 @@
+android {
+    def adsSources = '../../integrations/android-ads'
+    def consentVariant = System.getenv('LUMIBLOCK_AD_BUILD') == 'production' ? 'production' : 'qa'
+    sourceSets.main.java.srcDirs += [rootProject.file(adsSources + '/src'), rootProject.file(adsSources + '/' + consentVariant)]
+    defaultConfig {
+        manifestPlaceholders += [
+            lumiAdApp: System.getenv('LUMIBLOCK_AD_APP'),
+            lumiRewarded: System.getenv('LUMIBLOCK_AD_REWARDED'),
+            lumiInterstitial: System.getenv('LUMIBLOCK_AD_INTERSTITIAL'),
+            lumiConsentMode: System.getenv('LUMIBLOCK_AD_BUILD')
+        ]
+    }
+    if (System.getenv('LUMIBLOCK_AD_BUILD') == 'test') {
+        productFlavors.standard.applicationIdSuffix = '.adstest'
+    } else if (System.getenv('LUMIBLOCK_AD_BUILD') in ['consent-eea', 'consent-us']) {
+        productFlavors.standard.applicationIdSuffix = System.getenv('LUMIBLOCK_AD_BUILD') == 'consent-eea' ? '.umpeea' : '.umpus'
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+}
