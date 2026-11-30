@@ -27,4 +27,4 @@ func run(t) -> void:
 	daily.finish("failed")
 	t.check(not daily.take_second_chance(),"daily challenge stays unchanged")
 	var original := SaveSchema.validate({"flags":{"finished_since_ad":9}})
-	t.check_eq(original.flags.finished_since_ad,3,"historic saves use a capped counter")
+	t.check_eq(original.flags.finished_since_ad,9,"historic saves preserve the counter for configurable caps")

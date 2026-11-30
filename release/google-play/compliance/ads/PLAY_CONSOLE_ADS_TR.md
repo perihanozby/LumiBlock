@@ -2,9 +2,9 @@
 
 | Alan | Girilecek beyan ve kanıt |
 |---|---|
-| Reklamlar | **Evet.** Yetişkin oturumunda Klasik oyun sonu isteğe bağlı ödüllü reklam ve doğal oyun sonu geçişinde sınırlı geçiş reklamı. |
+| Reklamlar | **Evet.** Uygun yetişkin oturumunda isteğe bağlı ödüllü reklam, doğal geçiş reklamı, ana menüye güvenli dönüşte açılış reklamı ve ana menüde uyarlanabilir banner. |
 | Uygulama erişimi | Tüm oyun ve ayarlar erişilebilir. Hesap, abonelik veya ödeme gerektirmez. |
-| Hedef kitle | Karma. Geliştirici çocukları ve yetişkin yaşlıları hedefliyor. Play’in sunduğu çocuk yaş bantlarından gerçekten hedeflenenleri geliştirici seçmeli. Yetişkin grubu 18 ve üzeri. Çocuklar ve yaşı bilinmeyenler için reklam ve UMP başlatılmaz. |
+| Hedef kitle | 13+. Play Console’da hedeflenen 13–15, 16–17 ve 18+ bantlarını doğrulayın. Uygulama 18 yaşından küçük veya yaşı bilinmeyen oturumlara reklam göstermez ve UMP başlatmaz. |
 | Gizlilik politikası | https://perihanozby.github.io/lumiblock-privacy/ |
 | Geliştirici web sitesi | https://perihanozby.github.io/ |
 | Destek e-postası | asterigod@gmail.com |
@@ -22,7 +22,7 @@
 [SDK veri beyanı](https://developers.google.com/admob/android/privacy/play-data-disclosure) · [Families](https://support.google.com/googleplay/android-developer/answer/9893335) · [Reklam politikası](https://support.google.com/googleplay/android-developer/answer/9857753)
 
 
-## Üretim paketi ve web politikası karşılaştırması — 25 Kasım 2026
+## Üretim paketi ve web politikası karşılaştırması — 1 Aralık 2026
 
 | Veri veya davranış | Üretim paketi | Web politikası ve Play beyanı |
 |---|---|---|

@@ -5,3 +5,5 @@
 <meta-data android:name="com.asteriagod.ads.INTERSTITIAL" android:value="${lumiInterstitial}" />
 <meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT" android:value="true" />
 <meta-data android:name="com.asteriagod.ads.CONSENT_MODE" android:value="${lumiConsentMode}" />
+<meta-data android:name="com.asteriagod.ads.APP_OPEN" android:value="${lumiAppOpen}" />
+<meta-data android:name="com.asteriagod.ads.BANNER" android:value="${lumiBanner}" />

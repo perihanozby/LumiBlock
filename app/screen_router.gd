@@ -68,7 +68,7 @@ func pop_modal() -> void:
 func back() -> void:
 	if transitioning or AdsService.locked(): return
 	if not modals.is_empty():
-		if modals[-1] is MenuScreen and modals[-1].screen_id=="game_over": app.leave_game_over()
+		if modals[-1] is MenuScreen and modals[-1].screen_id=="game_over": app.leave_game_over(false)
 		else: pop_modal()
 	elif current_id=="home": quit_requested.emit()
 	elif current_id=="game": app.pause_game()

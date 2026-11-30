@@ -1,4 +1,4 @@
-param([switch]$ApkOnly, [ValidateSet("build","build/ads-production")][string]$Staging = "build")
+﻿param([switch]$ApkOnly, [ValidateSet("build","build/ads-production","build/ads-production-candidate")][string]$Staging = "build")
 
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path $PSScriptRoot -Parent)
@@ -6,11 +6,11 @@ $key = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'LumiBlo
 $java = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.9-hotspot'
 $env:JAVA_HOME = $java
 $android = 'C:\Android\Sdk\build-tools\36.0.0'
-$apk = "$Staging/LumiBlock-v1.0.0-from-bundle.apk"
-$aab = "$Staging/LumiBlock-v1.0.0-unsigned.aab"
-$stagingApk = 'build/LumiBlock-v1.0.0-signed.apk'
-$stagingAab = 'build/LumiBlock-v1.0.0-signed.aab'
-$alignedApk = 'build/LumiBlock-v1.0.0-aligned.apk'
+$apk = "$Staging/LumiBlock-v1.0.1-from-bundle.apk"
+$aab = "$Staging/LumiBlock-v1.0.1-unsigned.aab"
+$stagingApk = 'build/LumiBlock-v1.0.1-signed.apk'
+$stagingAab = 'build/LumiBlock-v1.0.1-signed.aab'
+$alignedApk = 'build/LumiBlock-v1.0.1-aligned.apk'
 $output = 'release/google-play/builds'
 $alias = 'lumiblock-upload'
 try {
@@ -42,9 +42,9 @@ try {
     if (-not $ApkOnly) {
         & "$java/bin/jarsigner.exe" -verify $stagingAab
         if ($LASTEXITCODE -ne 0) { throw "jarsigner verify exit $LASTEXITCODE" }
-        Copy-Item -LiteralPath $stagingAab -Destination "$output/LumiBlock-v1.0.0-release.aab"
+        Copy-Item -LiteralPath $stagingAab -Destination "$output/LumiBlock-v1.0.1-release.aab"
     }
-    Copy-Item -LiteralPath $stagingApk -Destination "$output/LumiBlock-v1.0.0-release.apk"
+    Copy-Item -LiteralPath $stagingApk -Destination "$output/LumiBlock-v1.0.1-release.apk"
     Get-ChildItem -LiteralPath $output -File | Where-Object Extension -in '.aab','.apk' |
         Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)" } |
         Set-Content -LiteralPath "$output/SHA256SUMS.txt" -Encoding ASCII

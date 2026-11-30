@@ -59,6 +59,7 @@ func rebuild() -> void:
 		holder=card
 	else:
 		var safe:=SafeAreaContainer.new()
+		safe.reserve_banner = screen_id == "home"
 		add_child(safe)
 		safe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		holder=safe

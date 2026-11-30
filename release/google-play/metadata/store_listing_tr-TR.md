@@ -20,4 +20,4 @@ Müziği, ses efektlerini, titreşimi, görünümü ve hareketi ayarlardan deği
 - Otomatik metin ve glif denetiminden geçen oyun dilleri — İngilizce, Türkçe, İspanyolca, Brezilya Portekizcesi, Fransızca, Almanca, İtalyanca, Japonca, Korece, Basitleştirilmiş Çince, Arapça, Hintçe, Endonezce, Vietnamca, Rusça ve Tayca. Ana dil editör incelemesi bekliyor.
 - Destek e-postası — asterigod@gmail.com
 - Geliştirici web sitesi — https://perihanozby.github.io/
-- Sürüm notları — İlk sürüm. Klasik modu ve Günlük Görev’i oyna, kaldığın yerden devam et, rekorlarını izle ve ses, titreşim ile görünümü özelleştir.
+- Sürüm notları — Reklam gizlilik seçenekleri eklendi ve reklam yerleşimleri genişletildi. Klasik ve Günlük Görev çevrimdışı oynanabilir.

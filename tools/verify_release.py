@@ -17,7 +17,7 @@ ANDROID = Path("C:/Android/Sdk/build-tools/36.0.0")
 JAVA = Path("C:/Program Files/Eclipse Adoptium/jdk-17.0.21.9-hotspot")
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 PACKAGE = "com.asteriagod.lumiblock"
-ARTIFACT = "LumiBlock-v1.0.0-release"
+ARTIFACT = "LumiBlock-v1.0.1-release"
 DENIED = ("tests/", "tools/", "docs/", "design/", "_archive/", "release/", "build/", "android/", ".runtime/")
 
 
@@ -72,7 +72,7 @@ def audit_zip(path, prefix):
 
 def verify_apk(path, ads=False):
     metadata = run("apk-badging", ANDROID / "aapt.exe", "dump", "badging", path)
-    for field in (f"name='{PACKAGE}'", "versionCode='1'", "versionName='1.0.0'",
+    for field in (f"name='{PACKAGE}'", "versionCode='2'", "versionName='1.0.1'",
                   "sdkVersion:'24'", "targetSdkVersion:'36'", "native-code: 'arm64-v8a'"):
         assert field in metadata, field
     assert "application-debuggable" not in metadata
@@ -98,8 +98,8 @@ def verify_aab(path, ads=False):
     xml = run("aab-manifest", *java, "dump", "manifest", "--module=base", f"--bundle={path}")
     manifest = ElementTree.fromstring(xml)
     assert manifest.get("package") == PACKAGE
-    assert manifest.get(ANDROID_NS + "versionName") == "1.0.0"
-    assert manifest.get(ANDROID_NS + "versionCode") == "1"
+    assert manifest.get(ANDROID_NS + "versionName") == "1.0.1"
+    assert manifest.get(ANDROID_NS + "versionCode") == "2"
     sdk = manifest.find("uses-sdk")
     assert sdk.get(ANDROID_NS + "minSdkVersion") == "24"
     assert sdk.get(ANDROID_NS + "targetSdkVersion") == "36"
@@ -113,11 +113,11 @@ def verify_aab(path, ads=False):
         metadata = {node.get(ANDROID_NS + "name"): node.get(ANDROID_NS + "value") for node in app.findall("meta-data")}
         assert metadata.get("org.godotengine.plugin.v2.LumiAds") == "com.asteriagod.ads.LumiAds"
         assert metadata.get("com.asteriagod.ads.CONSENT_MODE") == "production"
-        keys = ("com.google.android.gms.ads.APPLICATION_ID", "com.asteriagod.ads.REWARDED", "com.asteriagod.ads.INTERSTITIAL")
-        variables = ("LUMIBLOCK_AD_APP", "LUMIBLOCK_AD_REWARDED", "LUMIBLOCK_AD_INTERSTITIAL")
-        for key, variable in zip(keys, variables):
-            expected = os.environ.get(variable)
-            assert expected and metadata.get(key) == expected and not expected.startswith("ca-app-pub-3940256099942544"), variable
+        config = json.loads((ROOT / "integrations/android-ads/ad-units.json").read_text(encoding="ascii"))["production"]
+        assert metadata["com.google.android.gms.ads.APPLICATION_ID"] == config["app"]
+        for slot in ("rewarded","interstitial","app_open","banner"):
+            value = metadata["com.asteriagod.ads." + slot.upper()]
+            assert value == config[slot] and not value.startswith("ca-app-pub-3940256099942544"), slot
     authorities = [provider.get(ANDROID_NS + "authorities") for provider in app.findall("provider")]
     assert None not in authorities and len(authorities) == len(set(authorities)), authorities
     launchers = 0

@@ -21,9 +21,10 @@ func _ready() -> void:
 	router.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	router.register("game",load("res://ui/screens/game/game_screen.tscn"))
 	for id in ["home","daily","stats","settings","about","privacy","tutorial"]: router.register(id,scene(id))
-	router.screen_changed.connect(func(id): AdsService.set_safe_menu(id == "home" or id == "settings" or id == "privacy"))
+	router.screen_changed.connect(func(id): AdsService.set_screen(id, not router.modals.is_empty()))
 	AdsService.reward_finished.connect(_reward_finished)
 	router.modal_changed.connect(func():
+		AdsService.set_screen(router.current_id, not router.modals.is_empty())
 		if router.current is GameScreen:
 			router.current.drag.modal_open=not router.modals.is_empty()
 			if not router.modals.is_empty():
@@ -82,26 +83,26 @@ func session_changed() -> void:
 		var newly_finished:=tracker.finish(session,SaveService.profile)
 		if newly_finished:
 			if session.result in ["over","failed","completed"]:
-				SaveService.profile.flags.finished_since_ad = mini(3, int(SaveService.profile.flags.get("finished_since_ad", 0)) + 1)
+				SaveService.profile.flags.finished_since_ad = mini(AdsService.games_per_interstitial(), int(SaveService.profile.flags.get("finished_since_ad", 0)) + 1)
 			AudioService.play("daily_done" if session.result=="completed" else "over")
 			HapticsService.pulse("daily_done" if session.result=="completed" else "over")
 	SaveService.profile.sessions[session.mode]=session.to_dict()
 	SaveService.save_game(SaveService.profile)
 	if session.state=="finished" and router.current_id=="game" and router.modals.is_empty(): router.push_modal(scene("game_over"))
 
-func leave_game_over() -> void:
+func leave_game_over(with_ad: bool = true) -> void:
 	if AdsService.locked() or router.transitioning: return
 	var eligible: bool = (
 		session != null and session.result in ["over","failed","completed"]
 		and not session.extra_fields.get("assisted", false)
 	)
 	show_screen("home")
-	if eligible and SaveService.profile.flags.finished_since_ad >= 3 and AdsService.interstitial_ready():
+	if with_ad and eligible and SaveService.profile.flags.finished_since_ad >= AdsService.games_per_interstitial() and AdsService.interstitial_ready():
 		SaveService.profile.flags.finished_since_ad = 0
 		if SaveService.save_game(SaveService.profile,true):
 			AdsService.show_interstitial()
 		else:
-			SaveService.profile.flags.finished_since_ad = 3
+			SaveService.profile.flags.finished_since_ad = AdsService.games_per_interstitial()
 
 func request_second_chance() -> void:
 	if session == null or not session.can_take_second_chance(): return

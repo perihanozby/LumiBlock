@@ -4,9 +4,9 @@
 
 $stagingPath = Join-Path $ProjectRoot $Staging
 New-Item -ItemType Directory -Force -Path $stagingPath | Out-Null
-$apk = Join-Path $stagingPath 'LumiBlock-v1.0.0-from-bundle.apk'
-$aab = Join-Path $stagingPath 'LumiBlock-v1.0.0-unsigned.aab'
-$apkSet = Join-Path $stagingPath 'LumiBlock-v1.0.0-universal-check.apks'
+$apk = Join-Path $stagingPath 'LumiBlock-v1.0.1-from-bundle.apk'
+$aab = Join-Path $stagingPath 'LumiBlock-v1.0.1-unsigned.aab'
+$apkSet = Join-Path $stagingPath 'LumiBlock-v1.0.1-universal-check.apks'
 $bundletool = Join-Path $ProjectRoot '.runtime/bundletool.jar'
 if (-not (Test-Path -LiteralPath $bundletool -PathType Leaf)) { throw 'bundletool jar missing' }
 

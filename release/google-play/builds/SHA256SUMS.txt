@@ -1,2 +1,4 @@
 86595211d83608e8314459eb2fb71683f11cc961084ebafa0873b0276d551a4a  LumiBlock-v1.0.0-release.aab
 147713c3c1b104065ad09dceaac2ffa7f0eadfc5b72bd334fc48a13bddc46bbf  LumiBlock-v1.0.0-release.apk
+5d97097f92ba0ed2f53179d36cf82e5364a668fd3dfda18d1d066ec4bde6b70e  LumiBlock-v1.0.1-release.aab
+709d2b4f82610b749ea8001c2745bb88637c3f28d17b1818d93ce8f7a54b13d2  LumiBlock-v1.0.1-release.apk

@@ -12,6 +12,8 @@ EXPECTED = {
     "com.google.android.gms.ads.APPLICATION_ID": TEST_ID + "~3347511713",
     "com.asteriagod.ads.REWARDED": TEST_ID + "/5224354917",
     "com.asteriagod.ads.INTERSTITIAL": TEST_ID + "/1033173712",
+    "com.asteriagod.ads.APP_OPEN": TEST_ID + "/9257395921",
+    "com.asteriagod.ads.BANNER": TEST_ID + "/9214589741",
     "org.godotengine.plugin.v2.LumiAds": "com.asteriagod.ads.LumiAds",
 }
 
@@ -20,14 +22,14 @@ def main():
     parser.add_argument("--mode", choices=("test","consent-eea","consent-us"), default="test")
     mode = parser.parse_args().mode
     directory = ROOT / ("build/ads-" + mode)
-    suffix = {"test":"adstest","consent-eea":"umpeea","consent-us":"umpus"}[mode]
+    suffix = {"test":"adsqa2","consent-eea":"umpeea101","consent-us":"umpus"}[mode]
     package = "com.asteriagod.lumiblock." + suffix
     expected = dict(EXPECTED)
     if mode != "test":
         expected["com.google.android.gms.ads.APPLICATION_ID"] = os.environ["LUMIBLOCK_AD_APP"]
     expected["com.asteriagod.ads.CONSENT_MODE"] = mode
-    aab = directory / "LumiBlock-v1.0.0-unsigned.aab"
-    apk = directory / "LumiBlock-v1.0.0-from-bundle.apk"
+    aab = directory / "LumiBlock-v1.0.1-unsigned.aab"
+    apk = directory / "LumiBlock-v1.0.1-from-bundle.apk"
     java = (JAVA / "bin/java.exe", "-jar", ROOT / ".runtime/bundletool.jar")
     run("ads-test-bundle", *java, "validate", f"--bundle={aab}")
     config = run("ads-test-config", *java, "dump", "config", f"--bundle={aab}")

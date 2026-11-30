@@ -2,8 +2,8 @@ class_name BuildInfo
 extends RefCounted
 
 const VERSION_CODE := 3
-const PRODUCTION_VERSION := "1.0.0"
-const PRODUCTION_VERSION_CODE := 1
+const PRODUCTION_VERSION := "1.0.1"
+const PRODUCTION_VERSION_CODE := 2
 
 static func display_version() -> Dictionary:
 	if OS.has_feature("production"):

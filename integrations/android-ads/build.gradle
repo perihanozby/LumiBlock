@@ -7,13 +7,15 @@ android {
             lumiAdApp: System.getenv('LUMIBLOCK_AD_APP'),
             lumiRewarded: System.getenv('LUMIBLOCK_AD_REWARDED'),
             lumiInterstitial: System.getenv('LUMIBLOCK_AD_INTERSTITIAL'),
+            lumiAppOpen: System.getenv('LUMIBLOCK_AD_APP_OPEN'),
+            lumiBanner: System.getenv('LUMIBLOCK_AD_BANNER'),
             lumiConsentMode: System.getenv('LUMIBLOCK_AD_BUILD')
         ]
     }
     if (System.getenv('LUMIBLOCK_AD_BUILD') == 'test') {
-        productFlavors.standard.applicationIdSuffix = '.adstest'
+        productFlavors.standard.applicationIdSuffix = '.adsqa2'
     } else if (System.getenv('LUMIBLOCK_AD_BUILD') in ['consent-eea', 'consent-us']) {
-        productFlavors.standard.applicationIdSuffix = System.getenv('LUMIBLOCK_AD_BUILD') == 'consent-eea' ? '.umpeea' : '.umpus'
+        productFlavors.standard.applicationIdSuffix = System.getenv('LUMIBLOCK_AD_BUILD') == 'consent-eea' ? '.umpeea101' : '.umpus'
     }
 }
 

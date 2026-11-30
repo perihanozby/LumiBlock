@@ -20,4 +20,4 @@ Adjust music, sound effects, vibration, appearance and motion in Settings. Both 
 - In-game languages with automated string and glyph checks — English, Turkish, Spanish, Brazilian Portuguese, French, German, Italian, Japanese, Korean, Simplified Chinese, Arabic, Hindi, Indonesian, Vietnamese, Russian and Thai. Native editorial review is pending.
 - Support email — asterigod@gmail.com
 - Developer website — https://perihanozby.github.io/
-- Release notes — First release. Play Classic and Daily Challenge, resume games, track records and customize audio, vibration and appearance.
+- Release notes — Added advertising privacy controls and expanded supported ad placements. Classic and Daily Challenge remain playable offline.

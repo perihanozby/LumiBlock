@@ -39,7 +39,9 @@ static func validate(raw: Dictionary) -> Dictionary:
 	for section in ["records","stats"]:
 		for key in defaults_data[section]: result[section][key]=nonnegative(result[section][key])
 	result.flags.tutorial_done=boolean(result.flags.tutorial_done,false)
-	result.flags.finished_since_ad=mini(3,nonnegative(result.flags.finished_since_ad))
+	result.flags.finished_since_ad=nonnegative(result.flags.finished_since_ad)
+	for key in ["ad_launches","last_app_open_ad","last_interstitial_ad"]:
+		result.flags[key]=nonnegative(result.flags.get(key,0))
 	if not result.history is Array: result.history=[]
 	var history: Array = []
 	for entry in result.history:

@@ -4,9 +4,11 @@ extends MarginContainer
 var injected_area:=Rect2()
 var safe_rect:=Rect2()
 var last_logged_rect:=Rect2()
+var reserve_banner:=false
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(refresh)
+	if reserve_banner: AdsService.banner_changed.connect(refresh)
 	refresh()
 
 func refresh() -> void:
@@ -26,4 +28,8 @@ func refresh() -> void:
 	add_theme_constant_override("margin_left",roundi(safe_rect.position.x)+Tokens.MARGIN)
 	add_theme_constant_override("margin_right",roundi(viewport.x-safe_rect.end.x)+Tokens.MARGIN)
 	add_theme_constant_override("margin_top",roundi(safe_rect.position.y)+Tokens.MARGIN)
-	add_theme_constant_override("margin_bottom",roundi(viewport.y-safe_rect.end.y)+Tokens.MARGIN)
+	var bottom := viewport.y-safe_rect.end.y
+	if reserve_banner and AdsService.banner_pixels > 0:
+		var height := DisplayServer.window_get_size().y
+		if height > 0: bottom = maxf(bottom, AdsService.banner_pixels * viewport.y / height)
+	add_theme_constant_override("margin_bottom",roundi(bottom)+Tokens.MARGIN)
